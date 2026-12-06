@@ -18,7 +18,7 @@ jobs:
       - run: python -m tmt_mlops.pipeline.ingest
       - run: python -m tmt_mlops.pipeline.validate
       - run: python -m tmt_mlops.pipeline.transform
-      - run: pytest
+      - run: python -m pytest
       - run: ruff check src tests scripts dags
       - run: bandit -r src -q
       - run: pip-audit -r requirements.txt
