@@ -7,8 +7,13 @@ on:
 
 jobs:
   deploy:
-    if: ${{ secrets.RENDER_DEPLOY_HOOK != '' }}
     runs-on: ubuntu-latest
+    env:
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
     steps:
+      - name: Skip Render deploy when no deploy hook is configured
+        if: ${{ env.RENDER_DEPLOY_HOOK == '' }}
+        run: echo "Render deploy skipped because RENDER_DEPLOY_HOOK is not configured."
       - name: Trigger Render deploy
-        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
+        if: ${{ env.RENDER_DEPLOY_HOOK != '' }}
+        run: curl --fail --silent --show-error --request POST "$RENDER_DEPLOY_HOOK"
