@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -69,6 +68,7 @@ def build_dataset(start="2022-01-01", end="2025-12-31", seed=42) -> pd.DataFrame
                         "temperature_c": round(float(temperature), 2),
                         "orders_count": orders,
                         "demand_tons": round(float(demand), 2),
+                        "data_provenance": "synthetic_demand_formula",
                     }
                 )
     return pd.DataFrame(rows)

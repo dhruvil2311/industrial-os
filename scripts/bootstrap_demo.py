@@ -8,8 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("PYTHONPATH", str(ROOT / "src"))
 os.environ.setdefault("MLFLOW_TRACKING_URI", "http://localhost:5000")
-os.environ.setdefault("MLFLOW_EXPERIMENT_NAME", "tmt-demand-forecasting")
-os.environ.setdefault("MLFLOW_MODEL_NAME", "tmt-demand-forecast")
+os.environ.setdefault("MLFLOW_EXPERIMENT_NAME", "industrial-os-legacy-demand")
+os.environ.setdefault("MLFLOW_MODEL_NAME", "industrial-os-legacy-demand")
 
 STEPS = [
     [sys.executable, "-m", "tmt_mlops.data.generate"],

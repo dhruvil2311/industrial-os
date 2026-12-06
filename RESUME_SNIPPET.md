@@ -1,9 +1,8 @@
 # Copy-paste resume version
 
-**TMT Demand Intelligence — Production MLOps Platform | Python, MLflow, Airflow, DVC, FastAPI, Docker, PostgreSQL, Evidently**
+**Industrial OS Designer — Industrial planning and architecture workspace | Python, FastAPI, PostgreSQL, Docker**
 
-Built a production-style ML system for TMT demand forecasting with reproducible DVC data pipelines, MLflow experiment tracking/model registry, alias-based model promotion, metric-gated deployment, FastAPI real-time + batch inference, PostgreSQL prediction auditing, Prometheus observability, Evidently drift monitoring and automated Airflow retraining; containerized the full stack and added a Render IaC deployment for a public demo.
+Built a tenant-scoped factory-planning workspace with evidence-aware steel re-rolling screening, versioned process and system discovery, preliminary operating-system architecture, sourced cost-scope gates, and downloadable Excel/PDF implementation packages. Added encrypted document handling, role-based access, migration-backed persistence, and a browser-local synthetic product walkthrough.
 
-**Live Demo:** `https://<your-render-service>.onrender.com/`
-**API Docs:** `https://<your-render-service>.onrender.com/docs`
-**GitHub:** `<your-repository-url>`
+**Live Demo:** Not deployed yet; free hosting requires an operator-owned cloud account and configured secrets.
+**GitHub:** `https://github.com/dhruvil2311/industrial-os`

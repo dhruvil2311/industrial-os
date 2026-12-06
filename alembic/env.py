@@ -7,6 +7,8 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from tmt_mlops.db.models import Base
+from tmt_mlops.industrial import identity as _identity_models  # noqa: F401
+from tmt_mlops.industrial import models as _industrial_models  # noqa: F401
 
 config = context.config
 if config.config_file_name:

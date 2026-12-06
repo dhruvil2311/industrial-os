@@ -26,4 +26,6 @@ def get_session_factory():
 
 
 def init_db() -> None:
-    Base.metadata.create_all(bind=get_engine())
+    # Production schema changes are applied by Alembic before the API process starts.
+    if os.getenv("APP_ENV", "development").lower() not in {"production", "prod"}:
+        Base.metadata.create_all(bind=get_engine())

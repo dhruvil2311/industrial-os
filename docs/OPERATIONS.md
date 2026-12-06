@@ -1,4 +1,6 @@
-# Production Operations
+# Archived Demand-Model Operations
+
+These notes apply to legacy inference and monitoring tools only. They are not operational instructions for the served Industrial OS application; use [Deployment](DEPLOYMENT.md) instead.
 
 ## Deployment lifecycle
 
@@ -46,7 +48,7 @@ Champion promotion or rejection
 
 ```bash
 export MLFLOW_TRACKING_URI=http://localhost:5000
-export MLFLOW_MODEL_NAME=tmt-demand-forecast
+export MLFLOW_MODEL_NAME=industrial-os-legacy-demand
 python scripts/rollback_model.py --version 3
 ```
 

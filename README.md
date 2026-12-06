@@ -1,398 +1,55 @@
-# TMT Demand Intelligence — Production MLOps Platform
+# Industrial OS Designer
 
-> **Resume-grade end-to-end machine learning system:** reproducible data, validation gates, MLflow experiments + Registry, metric-gated model promotion, FastAPI real-time/batch inference, PostgreSQL auditability, Prometheus observability, Evidently drift monitoring, Airflow retraining and cloud deployment-as-code.
+Industrial OS Designer is a project-centric factory architecture and techno-economic screening workspace. The application currently implements project intake and a deterministic first-pass steel re-rolling calculation. It is not a construction-ready design package, vendor quote, or validated engineering recommendation.
 
-**Live demo:** `https://<your-render-service>.onrender.com/`  
-**API docs:** `https://<your-render-service>.onrender.com/docs`  
-**Cloud IaC:** `render.yaml`
+## Current capabilities
 
----
+- Create an existing-factory or greenfield project.
+- Save projects and calculation inputs in PostgreSQL or local SQLite.
+- Screen accepted output, ordered stage yields and losses, equipment mapped to stages, downstream-adjusted capacity, and bottlenecks.
+- Calculate cost components only from entered inputs; missing material prices or electricity tariffs keep total operating cost and unit cost unavailable.
+- Track material evidence categories, explicit reporting currency, calculation version, input revision, and immutable calculation snapshots.
+- Compare user-defined AS-IS / TO-BE steel re-rolling cases at equal accepted output and currency; withhold savings when capacity or cost completeness is insufficient. Optional simple payback, NPV, and screening TCO use entered investment, horizon, and discount assumptions.
+- Download a formula-driven Excel workbook and a preliminary PDF report from a saved calculation; saved scenario comparisons can be included.
+- Authenticate with an organization account. Admins can add engineer or viewer members; project reads, calculations, comparisons, and exports are scoped to the user's organization and role.
+- Keep source-aware project drafts and revisioned evidence separate from calculation history.
+- Maintain an organization-owned, source-aware equipment catalogue without fictitious vendor defaults.
+- Record monthly electricity readings, progressive tariff slabs, demand/fixed charges, fuel heat content and other utility quantities in versioned energy studies; incomplete cost inputs remain unavailable.
+- Browse route support status. Foundry, forging and cement are clearly research-stage and cannot be calculated.
+- Submit a paired-output CSV for organization-scoped multi-site and multi-period evaluation. The API reports per-site metrics and promotion blockers without retaining input rows or claiming engineering approval.
 
-## Why this project is different from a normal ML portfolio project
+## Local startup
 
-A normal ML project often ends at:
-
-```text
-CSV → notebook → model.pkl → accuracy
-```
-
-This project continues after the model is trained:
-
-```text
-                  ┌──────────────────────────────────────────────────────┐
-                  │                 DATA / VERSIONING                     │
-ERP / CSV ───────► DVC → ingest → schema + quality gate → features      │
-                  └─────────────────────────┬────────────────────────────┘
-                                            │
-                                            ▼
-                  ┌──────────────────────────────────────────────────────┐
-                  │                  MODEL LIFECYCLE                     │
-                  │ baseline → 10+ experiments → MLflow → evaluation    │
-                  │                           ↓                           │
-                  │                  candidate / staging / production   │
-                  └─────────────────────────┬────────────────────────────┘
-                                            │
-                                            ▼
-                  ┌──────────────────────────────────────────────────────┐
-                  │                    SERVING                           │
-                  │ FastAPI → validation → model alias → prediction     │
-                  │      ├── realtime                                  │
-                  │      └── batch CSV                                  │
-                  └─────────────────────────┬────────────────────────────┘
-                                            │
-                                            ▼
-                  ┌──────────────────────────────────────────────────────┐
-                  │             OBSERVABILITY + GOVERNANCE               │
-                  │ Postgres audit → request IDs → Prometheus metrics   │
-                  │ Evidently/KS drift → Airflow decision → retraining  │
-                  └─────────────────────────┬────────────────────────────┘
-                                            │
-                               drift / scheduled retrain
-                                            │
-                                            └──────────────► training
-```
-
----
-
-## Business problem
-
-**TMT/steel distributor demand forecasting** for daily tons by SKU and region.
-
-The included dataset is synthetic but shaped like operational ERP data. It contains:
-
-- SKU and region
-- selling price and competitor price
-- inventory
-- promotions and holidays
-- rainfall and temperature
-- order count
-- historical demand lags
-
-The model forecasts demand in tons so a distributor can reason about procurement and inventory decisions.
-
----
-
-## Engineering scope
-
-### Data engineering
-
-- deterministic synthetic ERP data generator
-- DVC data versioning
-- time-aware train/test split
-- feature engineering package
-- explicit data contract
-- validation gate for schema, nulls, duplicates, types, ranges and basic distribution rules
-
-### ML engineering
-
-- baseline model for honest comparison
-- scikit-learn production pipeline
-- 10+ reproducible experiments
-- MLflow params, metrics, model artifacts and tags
-- model signature and registry
-- metric-gated promotion
-- staging/production aliases
-- rollback tooling
-- shadow prediction endpoint for staging vs production comparison
-
-### Serving
-
-- FastAPI
-- versioned API namespace
-- Pydantic input constraints
-- realtime inference
-- CSV batch inference
-- health/liveness/readiness probes
-- request IDs
-- response security headers
-- GZip
-- CORS configuration
-- API-key protection for administrative operations
-- bounded in-process rate limiter for demo safety
-
-### Persistence / observability
-
-- PostgreSQL audit log for predictions
-- model version + alias captured with every prediction
-- latency captured per inference
-- system event table
-- Prometheus metrics endpoint
-- model-loading counters
-- inference volume and latency metrics
-
-### Monitoring / automation
-
-- Evidently drift report
-- KS-based numeric drift
-- categorical distribution checks
-- configurable drift threshold
-- Airflow monitoring → decision → retraining DAG
-- separate full training DAG
-
-### Deployment
-
-- multi-service Docker Compose
-- MLflow + PostgreSQL + Airflow + API
-- Alembic schema migration
-- GitHub Actions CI
-- dependency/security scanning
-- Docker image build + API smoke test
-- Render Blueprint
-- public FastAPI demo service
-- private MLflow service
-- managed Postgres
-- scheduled cloud trainer
-
----
-
-## Repository structure
-
-```text
-.
-├── .github/workflows/          CI, container build, Render deployment
-├── alembic/                    DB migration definitions
-├── configs/                    application config
-├── dags/                       Airflow training + monitoring DAGs
-├── data/                       raw/intermediate/processed demo data
-├── docker/                     Airflow, MLflow and PostgreSQL setup
-├── docs/                       architecture, security, operations, model card, API...
-├── examples/                   API payloads + batch example
-├── infra/                      deployment-related assets
-├── models/                     demo/candidate model artifacts
-├── scripts/                    bootstrap, experiments, promotion, rollback, health
-├── src/tmt_mlops/              production Python package
-│   ├── api/                    FastAPI application + schemas + security
-│   ├── data/                   synthetic data generation
-│   ├── db/                     SQLAlchemy persistence
-│   ├── features/               feature package
-│   ├── inference/              batch inference
-│   ├── model/                  training/evaluation/registration
-│   ├── monitoring/             drift detection
-│   ├── observability/          Prometheus metrics
-│   ├── pipeline/               ingest/validate/transform
-│   ├── registry/               registry lifecycle helpers
-│   ├── services/               audit + model service
-│   └── utils/                  config/logging/metrics/MLflow utilities
-├── tests/                      unit + API tests
-├── web/                        zero-setup live demo dashboard
-├── Dockerfile                  API container
-├── docker-compose.yml          local full platform
-├── dvc.yaml                    DVC pipeline
-├── params.yaml                 reproducible parameters
-├── render.yaml                 cloud infrastructure-as-code
-├── ENV_SETUP.md                exact .env + deployment instructions
-└── RESUME_SNIPPET.md           copy/paste resume entry
-```
-
----
-
-## Quick start: Docker
-
-### 1. Configure
-
-```bash
-cp .env.example .env
-```
-
-See [`ENV_SETUP.md`](ENV_SETUP.md) for every required environment variable and production rules.
-
-### 2. Start the platform
-
-```bash
-docker compose up -d --build
-```
-
-### 3. Bootstrap the MLflow registry
-
-```bash
-docker compose run --rm api python scripts/bootstrap_demo.py
-```
-
-### 4. Reload serving cache
-
-```bash
-curl -X POST http://localhost:8000/api/v1/model/reload
-```
-
-### 5. Open the services
-
-| Service | URL |
-|---|---|
-| Live dashboard | http://localhost:8000/ |
-| Swagger | http://localhost:8000/docs |
-| MLflow | http://localhost:5000 |
-| Airflow | http://localhost:8080 |
-
----
-
-## Local Python mode
-
-```bash
+```powershell
 python -m venv .venv
-source .venv/bin/activate
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt -r requirements-dev.txt
 pip install -e .
-make pipeline
+uvicorn tmt_mlops.api.main:app --reload
 ```
 
-Run tests and lint:
+Open `http://127.0.0.1:8000/`. API reference is at `/docs`. The route API is `/api/v1/processes`; projects are managed at `/api/v1/projects`.
 
-```bash
-make test
-make lint
-```
+For a database, configure `DATABASE_URL`. Set a unique `AUTH_SECRET` (at least 32 characters in production). Additive Alembic revisions `0002_factory_projects` through `0017_account_recovery_mfa_invitations` add project storage, immutable calculation/scenario/draft/energy/lifecycle snapshots, organization accounts, equipment catalogue, ownership constraints, encrypted source documents, extraction review, account security, recovery/MFA/invitations and persistent sign-in throttling while leaving former audit tables intact. Legacy ownership transfers require the reviewed explicit map described in [deployment notes](docs/DEPLOYMENT.md).
 
-Run the 10-experiment sweep:
+## Engineering boundary
 
-```bash
-make experiments
-```
+The steel re-rolling module is a screening model, not a detailed process simulation. It uses user-entered yield, material ratios, rates, availability, utilization and cost values. No local tariffs, machinery prices, process benchmarks, or savings are fabricated. The current capacity model is the minimum entered stage capacity adjusted by availability, scheduled operating hours and utilization. The stage sequence and yields are user-entered and not engineer-validated. Capacity does not yet model changeovers, stage buffers, product mix, furnace thermal balance, quality grade constraints, inventory changes, financing, tax, installation, land, buildings, or working capital by individual inventory classes.
 
-Run the drift demonstration:
+No ML model or AI agent is used to generate engineering values. The offline [synthetic plant benchmark](scripts/benchmark_synthetic_plant_models.py) compares regressors against simulator-generated output only; its winning model is not connected to the product because this cannot establish real-plant accuracy. PDF/CSV/XLSX documents can offer exact-label numeric field suggestions for human review; suggestions stay unverified until explicitly confirmed into the evidence register, and only then may prefill a design input. OCR and automatic approval are not enabled. Uploads remain quarantined until a configured ClamAV scan passes. Vendor quote handling and comprehensive lifecycle finance are implemented only to the screening boundaries documented in the implementation plan. MFA, password recovery and organization invitations exist without external email delivery. Production industrial integrations and machine control remain unimplemented.
 
-```bash
-make shifted
-make drift
-```
+For model release safety, the legacy demand registry now fails closed unless evaluation evidence includes measured source-backed data, temporal and independent site holdouts, explicit per-site WAPE/bias criteria, and dated engineering review. The paired-output validation contract is in [docs/MEASURED_OUTPUTS_CONTRACT.md](docs/MEASURED_OUTPUTS_CONTRACT.md); its generated multisite fixture is test-only and cannot qualify for production. The legacy demand pipeline remains separate from the Industrial OS engineering calculations. See [free deployment notes](docs/FREE_DEPLOYMENT.md) for a no-monthly-charge OCI staging option and its availability limitations.
 
----
+## Legacy product retirement and reuse report
 
-## Model lifecycle
+The former prediction API and dashboard have been removed from the served application. `/api/v1/predict`, batch prediction, shadow prediction, forecast dashboard, and model readiness are no longer product routes. The static page serves a public product landing page and the authenticated engineering workspace. The product title and public README describe Industrial OS Designer.
 
-The API targets:
+The existing FastAPI runtime, SQLAlchemy database connection, PostgreSQL/SQLite configuration, Alembic, deployment container, request IDs, system event audit, and CI/deployment files are retained as reusable infrastructure. The old forecasting package, synthetic `data/raw/demand.csv`, model artifacts, retraining DAGs and MLflow configuration remain in the repository for this first transition slice but are disconnected from API/runtime product workflows. They are not valid industrial data or models. Remove them in a separately reviewed cleanup after preserving any desired historical artifacts. Existing prediction audit tables are retained unchanged for safe migration continuity.
 
-```text
-models:/tmt-demand-forecast@production
-```
+## Verification
 
-A candidate is first registered under `staging`. The registration process compares candidate RMSE with the currently deployed production model. Only an improved candidate receives the `production` alias.
+Run `pytest` and `ruff check src tests`. These checks cover software behavior only; they do not validate an industrial design. See `docs/INDUSTRIAL_TRANSFORMATION.md` for the detailed migration, component disposition, limitations, and next engineering phases. Deployment options are in `docs/DEPLOYMENT.md`.
 
-That means:
+Excel formulas are set to recalculate on open. A spreadsheet engine was unavailable to independently recalculate and reconcile the workbook; API snapshots remain authoritative. The scenario financial outputs are screening metrics, not full lifecycle finance.
 
-```text
-new model version
-      ↓
-   staging
-      ↓
- evaluation gate
-   /        \
-pass        fail
- ↓            ↓
-production   stays staging
-```
-
-A rollback simply moves the alias back to a known-good version.
-
----
-
-## Monitoring lifecycle
-
-```text
-reference features
-      +
-current features
-      ↓
-Evidently report
-      +
-KS / distribution checks
-      ↓
-drift share
-      ↓
-threshold gate
-  ┌────┴─────┐
-  │          │
-stable     drift
-  │          │
- stop      retrain
-```
-
-The intentionally shifted dataset demonstrates this behavior without requiring real company data.
-
----
-
-## Public demo deployment
-
-### Render
-
-The repository includes `render.yaml` for a cloud deployment profile containing:
-
-- public FastAPI web service
-- private MLflow service
-- persistent MLflow artifact disk
-- managed PostgreSQL
-- scheduled training container
-
-Deploy using the Render Blueprint workflow, then put the generated URL into `RESUME_SNIPPET.md`.
-
-Full instructions: [`docs/CLOUD_DEPLOY.md`](docs/CLOUD_DEPLOY.md)
-
-Environment configuration: [`ENV_SETUP.md`](ENV_SETUP.md)
-
----
-
-## Security posture
-
-This is a portfolio project, not a claim of enterprise certification. It intentionally includes production patterns while documenting the remaining enterprise controls.
-
-Implemented:
-
-- secret separation through environment variables
-- API key protection for admin actions
-- bounded input schemas
-- rate limiting
-- request IDs
-- audit trail
-- security response headers
-- dependency scanning
-- Bandit scan
-- separate liveness/readiness checks
-- rollback path
-
-See [`docs/SECURITY.md`](docs/SECURITY.md).
-
----
-
-## What to demonstrate in an interview
-
-1. Submit a live prediction.
-2. Show its request ID, latency and model version.
-3. Open MLflow and show the run that produced that version.
-4. Show the `production` alias.
-5. Open Airflow and show the training/monitoring DAGs.
-6. Explain the drift gate.
-7. Show `rollback_model.py` and explain why no source-code deployment is necessary for a registry alias rollback.
-8. Open `/docs` and demonstrate batch inference plus shadow prediction.
-
-See [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
-
----
-
-## Resume entry
-
-Copy the version in [`RESUME_SNIPPET.md`](RESUME_SNIPPET.md).
-
-The project is intentionally written around the engineering responsibilities companies care about after the first model training run: reproducibility, deployment, governance, monitoring, retraining and recovery.
-
----
-
-## Documentation
-
-- [`ENV_SETUP.md`](ENV_SETUP.md) — environment variables and startup
-- [`docs/CLOUD_DEPLOY.md`](docs/CLOUD_DEPLOY.md) — public deployment
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — system architecture
-- [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) — design choices
-- [`docs/DATA_CONTRACT.md`](docs/DATA_CONTRACT.md) — data contract
-- [`docs/MLOPS.md`](docs/MLOPS.md) — MLOps lifecycle
-- [`docs/MONITORING.md`](docs/MONITORING.md) — drift monitoring
-- [`docs/API.md`](docs/API.md) — API reference
-- [`docs/OPERATIONS.md`](docs/OPERATIONS.md) — operations and rollback
-- [`docs/SECURITY.md`](docs/SECURITY.md) — security/threat model
-- [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) — model limitations and intended use
-- [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) — 3-minute walkthrough
-- [`docs/RESUME.md`](docs/RESUME.md) — resume-ready entry
-
----
-
-## License
-
-MIT.
+The sequenced implementation plan, workstream gates, acceptance tests, and remaining evidence dependencies are in [docs/IMPLEMENTATION_PLAN_BUSINESS_A.md](docs/IMPLEMENTATION_PLAN_BUSINESS_A.md).

@@ -79,7 +79,7 @@ def load_serving_model() -> tuple[Any, dict[str, Any]]:
         }
     except Exception as exc:
         fallback = _fallback_path()
-        if os.getenv("ALLOW_DEMO_FALLBACK", "true").lower() == "true" and fallback.exists():
+        if os.getenv("ALLOW_DEMO_FALLBACK", "false").lower() == "true" and fallback.exists():
             logger.warning("MLflow model unavailable; using demo fallback %s: %s", fallback, exc)
             MODEL_LOADS.labels("demo_fallback").inc()
             return joblib.load(fallback), {

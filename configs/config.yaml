@@ -1,5 +1,5 @@
 project:
-  name: tmt-demand-forecast
+  name: industrial-os-legacy-demand
   random_seed: 42
 
 data:
@@ -32,8 +32,8 @@ features:
 
 mlflow:
   tracking_uri: ${MLFLOW_TRACKING_URI:-http://localhost:5000}
-  experiment_name: ${MLFLOW_EXPERIMENT_NAME:-tmt-demand-forecasting}
-  registered_model_name: ${MLFLOW_MODEL_NAME:-tmt-demand-forecast}
+  experiment_name: ${MLFLOW_EXPERIMENT_NAME:-industrial-os-legacy-demand}
+  registered_model_name: ${MLFLOW_MODEL_NAME:-industrial-os-legacy-demand}
   staging_alias: staging
   production_alias: production
 

@@ -1,16 +1,13 @@
 # Resume-ready project entry
 
-## TMT Demand Intelligence — Production MLOps Platform
+## Industrial OS Designer — Industrial planning and architecture workspace
 
-**Stack:** Python, scikit-learn, MLflow, Airflow, DVC, FastAPI, Docker, PostgreSQL, Evidently, Prometheus
+**Stack:** Python, FastAPI, PostgreSQL, SQLAlchemy, Alembic, Docker, Playwright
 
-- Built an end-to-end production-style ML platform for TMT/steel demand forecasting, covering data ingestion, schema validation, feature engineering, reproducible training and model evaluation.
-- Implemented MLflow experiment tracking and Registry aliases (`staging` / `production`) with metric-gated promotion and rollback without application redeployment.
-- Developed a versioned FastAPI inference service with Pydantic input contracts, batch inference, readiness probes, API-key protection, rate limiting, request IDs and audit persistence in PostgreSQL.
-- Added Evidently/KS-based feature drift monitoring with Airflow-triggered retraining and a separate monitoring/retraining workflow.
-- Containerized the complete platform with Docker Compose and added a Render Blueprint for a cloud demo environment with public API, private MLflow, managed PostgreSQL and scheduled retraining.
-- Added CI, unit tests, database migrations, Prometheus metrics, operational runbooks, model card and data-contract documentation.
+- Built a tenant-scoped workspace for factory intake, source evidence, steel re-rolling capacity screening, energy and lifecycle studies, and versioned engineering outputs.
+- Added manufacturer discovery and preliminary current/target operating-system maps that show process owners, manual and spreadsheet workflows, data handoffs, and review-gated integration specifications.
+- Generated downloadable operating-system packages containing a populated workbook, architecture, process and integration registers, cost-scope gates, readiness reports, and a PDF summary.
+- Added role-based access, encrypted document storage, scanner-gated uploads, audit events, migration-backed persistence, and organization-scoped package history.
+- Built a browser-local synthetic product walkthrough and repeatable browser acceptance tests; edited sample values and selected files are not sent to the demo API.
 
-### Portfolio impact statement
-
-This project demonstrates the full lifecycle after model training: reproducibility, data contracts, experiment governance, deployment, model promotion, observability, drift detection, retraining and rollback.
+**Engineering boundary:** outputs are preliminary planning material, not validated designs, vendor selections, quotes, production integrations, or trained industrial ML. See the [implementation status](IMPLEMENTATION_PLAN_BUSINESS_A.md) for open evidence and deployment gates.

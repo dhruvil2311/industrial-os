@@ -9,6 +9,7 @@ from mlflow import MlflowClient
 from tmt_mlops.utils.config import load_config, root_path
 from tmt_mlops.utils.logging import configure_logging
 from tmt_mlops.utils.mlflow_utils import normalize_mlflow_uri
+from tmt_mlops.model.production_gate import production_blockers
 
 logger = logging.getLogger(__name__)
 
@@ -25,11 +26,15 @@ def current_production_metric(client: MlflowClient, model_name: str) -> float | 
 def main() -> None:
     configure_logging()
     config = load_config()
+    evaluation = json.loads(root_path("reports/evaluation.json").read_text(encoding="utf-8"))
+    blockers = production_blockers(evaluation)
+    if blockers:
+        raise SystemExit("Model registration blocked:\n- " + "\n- ".join(blockers))
+
     mlflow.set_tracking_uri(normalize_mlflow_uri(config["mlflow"]["tracking_uri"]))
     client = MlflowClient()
     model_name = config["mlflow"]["registered_model_name"]
     run_id = root_path("models/run_id.txt").read_text(encoding="utf-8").strip()
-    evaluation = json.loads(root_path("reports/evaluation.json").read_text(encoding="utf-8"))
 
     try:
         client.get_registered_model(model_name)

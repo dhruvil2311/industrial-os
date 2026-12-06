@@ -4,3 +4,7 @@ ruff==0.9.4
 pre-commit==4.0.1
 bandit==1.7.10
 pip-audit==2.7.3
+numpy==2.0.2
+pandas==2.2.3
+scikit-learn==1.6.1
+PyYAML==6.0.2

@@ -1,21 +1,25 @@
-# Architecture Decisions
+# Architecture decisions
 
-## Why an alias instead of a hard-coded model version?
+## Keep the existing serving framework
 
-The API loads `models:/tmt-demand-forecast@production`. A model version can therefore change independently from application source code. Promotion becomes a registry operation rather than a code modification.
+The repository already uses FastAPI, SQLAlchemy, PostgreSQL/SQLite, Alembic, and a static HTML entry point. These remain sufficient for the first project-centric engineering workflow. A frontend framework migration is not required for this slice.
 
-## Why keep the demo fallback?
+## Use deterministic calculations for engineering values
 
-Cloud hobby deployments can experience a cold-start or a registry initialization race. The bundled demo model makes the public resume demo deterministic. Production settings can disable the fallback completely.
+The steel re-rolling screening engine is ordinary versioned Python code. It uses entered values and reports missing prices as incomplete. No LLM or trained model creates process coefficients, equipment prices, savings, or feasibility claims.
 
-## Why Airflow and a cloud Cron Job?
+## Preserve the prior schema while adding project records
 
-Airflow demonstrates enterprise workflow orchestration locally. The Render profile uses a simple scheduled container because the portfolio demo does not need a full public Airflow cluster. The Python modules are identical in both paths, so orchestration is separated from business logic.
+Factory project storage is added with Alembic revision `0002_factory_projects`. The existing prediction audit tables are left intact for migration safety. Old model and data artifacts are disconnected from the runtime and excluded from the container.
 
-## Why PostgreSQL?
+## Keep project data in one reporting currency
 
-Prediction audit records and MLflow metadata are relational workloads. PostgreSQL gives durable persistence and lets the project demonstrate model metadata plus application observability rather than storing state only in local files.
+A calculated case requires an explicit three-letter reporting currency. The user must enter every price and cost in that currency; the application performs no foreign-exchange conversion.
 
-## Why a small custom dashboard?
+## Make process support explicit
 
-The root page gives a hiring manager a zero-setup visual demo while `/docs` exposes the underlying API. It is intentionally small so the ML and MLOps architecture remains the centerpiece.
+Steel re-rolling is marked screening-supported. Foundry, forging, and cement appear in the process catalog as research-stage and cannot be calculated. Each additional route needs its own reviewed process model.
+
+## Enforce organization scoping; production integration still requires review
+
+The current application has organization accounts, roles, and tenant-scoped project/document APIs with authentication and CSRF controls. This does not by itself establish production readiness: deployment secrets, external email delivery, persistent document storage, scanner availability, backup/restore, and independent cross-tenant security review still need verification.

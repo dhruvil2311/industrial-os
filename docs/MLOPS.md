@@ -1,4 +1,6 @@
-# MLOps Workflow
+# Archived MLOps Workflow
+
+This is historical demand-forecasting infrastructure retained for reproducibility. It is disconnected from the Industrial OS application and must not be used to make manufacturing or investment decisions. The default legacy registry model is `industrial-os-legacy-demand`.
 
 ## 1. Data versioning
 
@@ -23,7 +25,7 @@ python scripts/run_experiments.py --runs 10
 
 ## 3. Model registry
 
-The registration stage creates a version under `tmt-demand-forecast`, assigns `staging`, and conditionally assigns `production` if test RMSE improves against the current production alias.
+The registration stage creates a version under `industrial-os-legacy-demand`, assigns `staging`, and conditionally assigns `production` if test RMSE improves against the current production alias.
 
 Aliases intentionally act as deployable pointers:
 
@@ -35,7 +37,7 @@ Aliases intentionally act as deployable pointers:
 FastAPI resolves:
 
 ```text
-models:/tmt-demand-forecast@production
+models:/industrial-os-legacy-demand@production
 ```
 
 This makes the registry the source of truth for serving.

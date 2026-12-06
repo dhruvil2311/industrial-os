@@ -1,11 +1,13 @@
-# Operations Runbook
+# Archived Demand-Model Runbook
+
+This runbook covers legacy inference tooling only. The demand-model service is not part of the served Industrial OS product.
 
 ## API returns 503 on /predict
 
 1. Open `/health`.
 2. Check `model_loaded`.
 3. Verify MLflow is reachable from the API container.
-4. Check that `tmt-demand-forecast@production` exists.
+4. Check that `industrial-os-legacy-demand@production` exists.
 5. Check MLflow server logs.
 
 ## Training pipeline fails validation

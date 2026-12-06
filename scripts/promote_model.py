@@ -13,7 +13,7 @@ def main() -> None:
     parser.add_argument("--alias", default="production")
     args = parser.parse_args()
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "http://localhost:5000")
-    model_name = os.getenv("MLFLOW_MODEL_NAME", "tmt-demand-forecast")
+    model_name = os.getenv("MLFLOW_MODEL_NAME", "industrial-os-legacy-demand")
     mlflow.set_tracking_uri(tracking_uri)
     client = MlflowClient(tracking_uri=tracking_uri)
     client.set_registered_model_alias(model_name, args.alias, args.version)

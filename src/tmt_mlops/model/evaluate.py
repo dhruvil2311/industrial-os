@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import logging
-from pathlib import Path
 
 import joblib
 import mlflow
@@ -12,6 +11,7 @@ from tmt_mlops.utils.config import load_config, root_path
 from tmt_mlops.utils.logging import configure_logging
 from tmt_mlops.utils.metrics import regression_metrics
 from tmt_mlops.utils.mlflow_utils import normalize_mlflow_uri
+from tmt_mlops.model.production_gate import production_blockers
 
 logger = logging.getLogger(__name__)
 
@@ -31,9 +31,24 @@ def main() -> None:
     y = test_df[config["data"]["target"]]
     preds = model.predict(test_df[FEATURE_COLS])
     metrics = regression_metrics(y, preds)
-    baseline_pred = [float(pd.read_csv(root_path(config["data"]["processed_train_path"]))[config["data"]["target"]].mean())] * len(y)
+    train_df = pd.read_csv(root_path(config["data"]["processed_train_path"]))
+    baseline_pred = [float(train_df[config["data"]["target"]].mean())] * len(y)
     baseline = regression_metrics(y, baseline_pred)
-    result = {"model": metrics, "baseline": baseline, "improvement_rmse_pct": float((baseline["rmse"] - metrics["rmse"]) / baseline["rmse"] * 100)}
+    train_provenance = set(train_df.get("data_provenance", pd.Series(dtype=str)).dropna().astype(str))
+    test_provenance = set(test_df.get("data_provenance", pd.Series(dtype=str)).dropna().astype(str))
+    provenance_values = train_provenance | test_provenance
+    data_provenance = next(iter(provenance_values)) if len(provenance_values) == 1 else "mixed_or_unverified"
+    result = {
+        "model": metrics,
+        "baseline": baseline,
+        "improvement_rmse_pct": float((baseline["rmse"] - metrics["rmse"]) / baseline["rmse"] * 100),
+        "data_provenance": data_provenance,
+        "validation": {},
+        "engineering_review": {},
+        "acceptance_criteria": {},
+    }
+    result["production_blockers"] = production_blockers(result)
+    result["production_eligible"] = not result["production_blockers"]
     out = root_path("reports/evaluation.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2), encoding="utf-8")

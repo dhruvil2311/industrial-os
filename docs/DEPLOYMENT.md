@@ -1,55 +1,51 @@
 # Deployment
 
-## Local Docker deployment
+## Local containers
 
 ```bash
-cp .env.example .env
+docker compose config --quiet
 docker compose up --build
 ```
 
-Wait for:
+The default compose stack includes PostgreSQL, the Industrial OS Designer API, and a private ClamAV scanner for uploaded documents. Open `http://localhost:8000/`; API docs are at `/docs`. Factory projects are stored in PostgreSQL. The root workspace also runs with SQLite when started directly with Uvicorn.
 
-- PostgreSQL to become healthy;
-- MLflow to become healthy;
-- Airflow initialization to complete.
+Set a unique `POSTGRES_PASSWORD` in `.env` before starting Compose; the insecure built-in database password has been removed. Generate random values for `AUTH_SECRET` and `DOCUMENT_ENCRYPTION_KEY` rather than using the placeholders in `.env.example`.
 
-Run training once from the Airflow UI by unpausing and triggering `tmt_ml_training_pipeline`, or run the local training commands from the host while MLflow is running.
+Production readiness requires a valid `DOCUMENT_ENCRYPTION_KEY`, a mounted persistent `DOCUMENT_STORAGE_DIR`, and a reachable ClamAV `CLAMAV_HOST`. `/health/ready` returns 503 in production until all three dependencies and the database are available. The Compose stack supplies the scanner hostname and persistent named volume.
 
-## Container roles
+## Database migration
 
-### `postgres`
+The database schema change is additive. Apply Alembic before deploying when using a managed database:
 
-Stores MLflow and Airflow metadata.
+```bash
+alembic upgrade head
+```
 
-### `mlflow`
+Revisions `0002_factory_projects` through `0014_password_version` add project storage, immutable calculation/scenario/draft/energy snapshots, organization accounts, ownership constraints, and the organization equipment catalogue. Revisions `0009_project_documents` through `0014_password_version` add encrypted document metadata, candidate review, session revocation, and lifecycle study persistence and database-backed sign-in throttling and password-change session invalidation. They preserve legacy prediction audit tables. The container applies migrations before starting the API. Back up production databases according to the deployment's normal policy before applying migrations.
 
-Provides tracking, artifact serving and model registry.
+## Render blueprint
 
-### `api`
+`render.yaml` provisions one web service and one PostgreSQL database. The blueprint no longer starts an MLflow server or scheduled forecasting job. Existing Render resources from an earlier deployment may remain until explicitly retired in Render; the new blueprint does not migrate or delete their data.
 
-Serves real-time and batch predictions.
+## Render scope and readiness
 
-### `airflow-webserver`
+The current Render blueprint provisions the web service and PostgreSQL only. Render services have an ephemeral filesystem by default; the blueprint does not create a private ClamAV service or a persistent document disk. Consequently, its production readiness check will remain blocked until a reachable private scanner is configured and `DOCUMENT_STORAGE_DIR` points to a persistent mounted disk. Render lists persistent disks as a paid add-on, so the current $0/month limit rules out a production-ready Render deployment. See [the no-cost OCI staging option](FREE_DEPLOYMENT.md) for a self-hosted Compose path that fits within published Always Free resource quotas but has no production SLA.
 
-Provides the orchestration UI.
+No cloud deployment has been run from this workspace. Docker Compose includes PostgreSQL and ClamAV, but this environment's Docker daemon was unavailable, so container startup and scanner image health were not verified. Local API, unit, migration, scanner-protocol, and browser tests do not substitute for a staging deployment.
 
-### `airflow-scheduler`
+The app also supports a manual, organization-scoped CSV evaluation flow; it does not require an external ERP account. It is not an automatic SFTP/API sync. See [the measured-output data contract](MEASURED_OUTPUTS_CONTRACT.md).
 
-Runs training and monitoring schedules.
+Configure a unique random `AUTH_SECRET` of at least 32 characters, a URL-safe-base64 `DOCUMENT_ENCRYPTION_KEY` decoding to 32 bytes, TLS, backups, a data-retention process, scanner host, and persistent storage before public production. Legacy projects remain in the legacy workspace until an administrator performs a controlled ownership migration.
 
-## Production deployment shape
+## Legacy project ownership
 
-For cloud deployment, the same modules can be split into independent services:
+Projects from before tenant registration stay assigned to `local-workspace`. To transfer them, prepare a reviewed JSON mapping with every current legacy project ID, its verified target organization ID, the reviewer, and the evidence reference. Run the command first without `--apply`; inspect every proposed owner and unmapped project. Re-run with `--apply` only after the map is verified:
 
-- managed PostgreSQL;
-- MLflow server on Kubernetes or VM;
-- object storage for MLflow artifacts;
-- S3/GCS/Azure-backed DVC remote;
-- Airflow on Kubernetes/managed Airflow;
-- FastAPI behind an API gateway;
-- container registry + CI/CD;
-- managed monitoring/alerting.
+```powershell
+$env:DATABASE_URL = "postgresql+psycopg://..."
+python scripts/claim_legacy_projects.py --mapping reviewed-project-owners.json
+python scripts/claim_legacy_projects.py --mapping reviewed-project-owners.json --apply
+```
 
-## Secrets
-
-Do not put production MLflow, cloud, database or API credentials into `.env` committed to Git. Use a secrets manager, workload identity or platform-native secret store.
+The apply run rejects stale project sets, unknown organizations and incomplete mappings, updates project documents with their parent project, and writes an audit event for every transfer. It does not infer an owner from account registration.
+Production Compose disables organization self-registration by default. Set `ALLOW_ORGANIZATION_REGISTRATION=true` only when open organization signup is intended. Configure unique `AUTH_SECRET` and a URL-safe-base64 `DOCUMENT_ENCRYPTION_KEY` that decodes to 32 bytes. The Render blueprint requires these secrets to be entered manually. It does not provision ClamAV or durable document storage, so uploaded documents remain unavailable there until a scanner and persistent storage are configured.

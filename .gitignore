@@ -1,4 +1,6 @@
-.venv/
+.venv*/
+venv/
+*.egg-info/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
@@ -13,8 +15,11 @@ mlruns/
 *.sqlite
 *.db
 *.log
+*.blob
+data/documents/
 reports/*.html
 reports/*.json
+!reports/synthetic_plant_model_benchmark.json
 data/interim/*
 data/processed/*
 data/monitoring/*

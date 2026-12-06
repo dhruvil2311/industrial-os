@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import os
-import sys
 import urllib.request
 
 url = os.getenv("HEALTHCHECK_URL", "http://localhost:8000/health/ready")
