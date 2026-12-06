@@ -2,7 +2,7 @@
 
 ## Recommendation and limits
 
-The current Render free blueprint is not a suitable zero-cost production deployment for this application: its web filesystem is ephemeral, while this API requires persistent encrypted document storage and a reachable ClamAV scanner. Render currently lists persistent disks at $0.25/GB/month. The free web and Postgres plans also have small resource limits. The blueprint remains available for a non-production preview, but `/health/ready` intentionally blocks production without the disk and scanner.
+The current Render free blueprint is not a suitable zero-cost production deployment for this application: its web filesystem is ephemeral, while this API requires persistent encrypted document storage and a reachable ClamAV scanner. Render currently lists persistent disks at $0.25/GB/month. The free web and Postgres plans also have small resource limits. The blueprint remains available for a non-production preview, but `/health/ready` intentionally blocks production without the disk and scanner. To validate on Render Hobby, it omits Preview Environments and uses the free Postgres plan's default disk size rather than requesting a custom size; these settings do not provide durable document storage or a scanner.
 
 The most complete no-monthly-charge option found for a demo or staging deployment is one OCI Ampere A1 VM using only Always Free resources, running the existing Docker Compose stack (PostgreSQL, API and ClamAV) with persistent VM storage. Oracle documents 2 OCPUs, 12 GB memory and 200 GB combined boot/block storage for the Always Free allocation in the tenancy's home region. These limits can change; choose only resources labeled **Always Free** in the OCI console and do not upgrade the account.
 
