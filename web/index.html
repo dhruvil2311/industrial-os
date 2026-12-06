@@ -111,6 +111,15 @@ body .site-actions .primary{padding-left:20px;padding-right:20px}
 body .hero-actions .primary{display:inline-flex;align-items:center;gap:14px;padding:8px 9px 8px 22px}
 body .hero-actions .primary::after{content:"↗";display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(17,27,32,.1);font:16px/1 "Segoe UI Symbol",sans-serif;transition:transform .55s cubic-bezier(.22,1,.36,1),background-color .55s cubic-bezier(.22,1,.36,1)}
 body .hero-actions .primary:hover::after{transform:translate(2px,-2px);background:rgba(17,27,32,.17)}
+body .demo-nudge{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:18px;margin:26px 0 -34px;padding:15px 18px;border:1px solid rgba(215,226,229,.16);border-left:3px solid var(--accent);border-radius:12px;background:linear-gradient(110deg,rgba(42,59,66,.78),rgba(23,35,41,.86));box-shadow:0 12px 30px rgba(5,14,18,.12)}
+body .demo-nudge[hidden]{display:none!important}
+body .demo-nudge-copy strong{display:block;color:var(--ink);font-size:13px}
+body .demo-nudge-copy p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.55}
+body .demo-nudge .primary{min-height:40px;padding:0 16px;white-space:nowrap}
+body .demo-nudge-dismiss{width:34px;height:34px;padding:0;border:1px solid rgba(215,226,229,.16);border-radius:50%;background:transparent;color:var(--steel);font-size:18px;cursor:pointer}
+body .demo-nudge-dismiss:hover{background:rgba(215,226,229,.08);color:var(--ink)}
+body .demo-nudge button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:680px){body .demo-nudge{grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:18px 0 -28px;padding:14px}body .demo-nudge-copy{grid-column:1/-1;padding-right:6px}body .demo-nudge .primary{grid-column:1;justify-self:start}body .demo-nudge-dismiss{grid-column:2;grid-row:2;justify-self:end}}
 body .workspace .panel h2{color:#152126}
 body .workspace .section-title{font-family:Consolas,monospace;letter-spacing:.1em;color:#8F392D}
 body .workspace .field label{color:#26383E}
@@ -310,6 +319,11 @@ body{background:#f1eee7;color:var(--ink)}.app{max-width:1600px;padding:0 42px 60
  <div class="site-actions"><button class="secondary" id="nav-demo" type="button">Full product demo</button><button class="secondary" id="nav-signin">Sign in</button><button class="primary" id="nav-create">Create workspace</button></div>
 </header>
 <main class="landing" id="landing">
+ <aside class="demo-nudge" id="demo-nudge" aria-label="Try the product demo">
+  <div class="demo-nudge-copy"><strong>No project data yet? Start with the full demo.</strong><p>Explore a sample brief, ready-made CSVs, engineering results, system architecture and combined costs—no uploads required.</p></div>
+  <button class="primary" id="welcome-demo" type="button">See the demo</button>
+  <button class="demo-nudge-dismiss" id="dismiss-demo-nudge" type="button" aria-label="Dismiss demo suggestion">&times;</button>
+ </aside>
  <section class="landing-hero" id="home">
   <div class="hero-copy"><div class="hero-kicker">Preliminary plant engineering</div><h1>Plan the plant.<br>Prove the <span>system.</span></h1><p>Test a manufacturing brief against process stages, site constraints, utilities and sourced equipment. Review capacity and project economics in one traceable study—before procurement, not in place of qualified engineering.</p><div class="hero-actions"><button class="primary" id="landing-create">Start a factory study</button><button class="secondary" id="landing-signin">Sign in to your workspace</button><button class="secondary demo-link" id="landing-demo" type="button">Explore the full demo</button></div><div class="hero-meta"><span><i></i>Capacity and mass balance</span><span><i></i>Source traceability</span></div></div>
   <div class="drawing-board" aria-label="Illustrative pre-engineering process drawing">
@@ -704,6 +718,8 @@ setDemoFileStatus('demo-production-file','production-file-state','Production');s
 $('product-demo-form').addEventListener('submit',runProductDemo);
 $('reset-product-demo').addEventListener('click',()=>{$('product-demo-form').reset();['demo-production-file','demo-equipment-file','demo-material-file'].forEach(id=>$(id).value='');['production-file-state','equipment-file-state','materials-file-state'].forEach(id=>setDemoText(id,'Built-in sample loaded'));runProductDemo()});
 ['nav-demo','landing-demo'].forEach(id=>$(id).addEventListener('click',openProductDemo));
+$('welcome-demo').addEventListener('click',openProductDemo);
+$('dismiss-demo-nudge').addEventListener('click',()=>{$('demo-nudge').hidden=true});
 document.querySelectorAll('.demo-close').forEach(button=>button.addEventListener('click',closeProductDemo));
 $('demo-register').addEventListener('click',()=>{closeProductDemo();openAuth('register')});
 function renderValidationReport(report){
