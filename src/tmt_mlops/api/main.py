@@ -63,6 +63,10 @@ MAX_VALIDATION_ROWS = 100_000
 MAX_OPERATING_SYSTEM_PACKAGE_BYTES = 20 * 1024 * 1024
 
 
+def demo_preview_enabled() -> bool:
+    return os.getenv("INDUSTRIAL_OS_DEMO_PREVIEW", "").strip().lower() in {"1", "true", "yes"}
+
+
 class GeneratedScenarioComparisonRequest(BaseModel):
     candidate_id: str
     horizon_years: int = Field(ge=1, le=30)
@@ -134,11 +138,15 @@ def readiness():
             session.execute(select(1))
         if os.getenv("APP_ENV", "development").lower() in {"production", "prod"}:
             validate_encryption_key()
-            storage_path = Path(os.getenv("DOCUMENT_STORAGE_DIR", "data/documents")).resolve()
-            if not storage_path.is_dir() or not os.path.ismount(storage_path):
-                raise RuntimeError("Persistent document storage is not mounted")
-            ping_clamav()
-        return {"status": "ready", "service": "industrial-os-designer", "engineering_route": "steel_re_rolling"}
+            if not demo_preview_enabled():
+                storage_path = Path(os.getenv("DOCUMENT_STORAGE_DIR", "data/documents")).resolve()
+                if not storage_path.is_dir() or not os.path.ismount(storage_path):
+                    raise RuntimeError("Persistent document storage is not mounted")
+                ping_clamav()
+        response = {"status": "ready", "service": "industrial-os-designer", "engineering_route": "steel_re_rolling"}
+        if demo_preview_enabled():
+            response["deployment_mode"] = "demo_preview"
+        return response
     except Exception as exc:
         raise HTTPException(status_code=503, detail="A required service dependency is unavailable") from exc
 
@@ -159,7 +167,7 @@ def set_session_cookies(response: Response, token: str) -> None:
 @app.post("/api/v1/auth/register", tags=["identity"])
 def register(request: RegisterRequest, response: Response):
     enabled_default = "false" if os.getenv("APP_ENV", "development").lower() in {"production", "prod"} else "true"
-    if os.getenv("ALLOW_ORGANIZATION_REGISTRATION", enabled_default).strip().lower() not in {"1", "true", "yes"}:
+    if demo_preview_enabled() or os.getenv("ALLOW_ORGANIZATION_REGISTRATION", enabled_default).strip().lower() not in {"1", "true", "yes"}:
         raise HTTPException(status_code=403, detail="Organization self-registration is disabled")
     email = request.email.strip().lower()
     with get_session_factory().begin() as session:
@@ -1190,6 +1198,8 @@ def serialize_document(item: FactoryDocument) -> dict:
 async def upload_project_document(project_id: str, request: Request,
                                   filename: str = Query(min_length=1, max_length=255),
                                   user: User = Depends(require_role("admin", "engineer"))):
+    if demo_preview_enabled():
+        raise HTTPException(status_code=403, detail="Document uploads are disabled in the demo preview")
     with get_session_factory()() as session:
         project_for_user(session, project_id, user)
     chunks = []

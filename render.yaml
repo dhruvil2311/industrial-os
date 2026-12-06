@@ -11,18 +11,14 @@ services:
     envVars:
       - key: APP_ENV
         value: production
+      - key: INDUSTRIAL_OS_DEMO_PREVIEW
+        value: "true"
       - key: ALLOW_ORGANIZATION_REGISTRATION
         value: "false"
       - key: AUTH_SECRET
         sync: false
       - key: DOCUMENT_ENCRYPTION_KEY
         sync: false
-      - key: CLAMAV_HOST
-        sync: false
-      - key: CLAMAV_PORT
-        value: "3310"
-      - key: DOCUMENT_STORAGE_DIR
-        value: /var/data
       - key: DATABASE_URL
         fromDatabase:
           name: industrial-os-db

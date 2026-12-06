@@ -34,6 +34,7 @@ def test_production_readiness_requires_scanner_and_persistent_document_storage(
     monkeypatch, tmp_path,
 ):
     monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.delenv("INDUSTRIAL_OS_DEMO_PREVIEW", raising=False)
     monkeypatch.setenv(
         "DOCUMENT_ENCRYPTION_KEY",
         base64.urlsafe_b64encode(b"x" * 32).decode("ascii"),
@@ -47,6 +48,47 @@ def test_production_readiness_requires_scanner_and_persistent_document_storage(
         response = client.get("/health/ready")
 
     assert response.status_code == 503
+
+
+def test_demo_preview_is_ready_without_document_services_and_disables_writes(
+    monkeypatch, tmp_path,
+):
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setenv("AUTH_SECRET", "test-demo-preview-auth-secret-32-chars")
+    monkeypatch.delenv("INDUSTRIAL_OS_DEMO_PREVIEW", raising=False)
+    monkeypatch.delenv("ALLOW_ORGANIZATION_REGISTRATION", raising=False)
+    with TestClient(app) as client:
+        owner = client.post("/api/v1/auth/register", json={
+            "organization_name": "Preview Org", "email": "preview@example.com",
+            "password": "preview-long-password-123",
+        }).json()
+        client.headers["Authorization"] = f"Bearer {owner['access_token']}"
+        project = client.post("/api/v1/projects", json={"name": "Preview", "mode": "existing"}).json()
+
+        monkeypatch.setenv("APP_ENV", "production")
+        monkeypatch.setenv("INDUSTRIAL_OS_DEMO_PREVIEW", "true")
+        monkeypatch.setenv("ALLOW_ORGANIZATION_REGISTRATION", "true")
+        monkeypatch.setenv(
+            "DOCUMENT_ENCRYPTION_KEY",
+            base64.urlsafe_b64encode(b"x" * 32).decode("ascii"),
+        )
+        monkeypatch.setenv("DOCUMENT_STORAGE_DIR", str(tmp_path / "not-mounted"))
+        monkeypatch.delenv("CLAMAV_HOST", raising=False)
+
+        readiness = client.get("/health/ready")
+        assert readiness.status_code == 200
+        assert readiness.json()["deployment_mode"] == "demo_preview"
+        denied_registration = client.post("/api/v1/auth/register", json={
+            "organization_name": "Blocked Org", "email": "blocked@example.com",
+            "password": "blocked-long-password-123",
+        })
+        assert denied_registration.status_code == 403
+        denied_upload = client.post(
+            f"/api/v1/projects/{project['id']}/documents?filename=plant.csv",
+            content=b"field,value\noutput,1\n",
+            headers={"Content-Type": "text/csv"},
+        )
+        assert denied_upload.status_code == 403
 
 
 def test_project_create_and_calculation():
