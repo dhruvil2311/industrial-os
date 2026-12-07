@@ -3,7 +3,7 @@ from alembic import op
 import sqlalchemy as sa
 
 revision = "0018_operating_system_packages"
-down_revision = "0017_account_recovery_mfa_invitations"
+down_revision = "0017_recovery_mfa_invites"
 branch_labels = None
 depends_on = None
 

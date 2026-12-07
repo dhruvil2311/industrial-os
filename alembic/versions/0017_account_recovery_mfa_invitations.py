@@ -2,7 +2,7 @@
 from alembic import op
 import sqlalchemy as sa
 
-revision = "0017_account_recovery_mfa_invitations"
+revision = "0017_recovery_mfa_invites"
 down_revision = "0016_document_deduplication"
 branch_labels = None
 depends_on = None

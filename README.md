@@ -30,7 +30,7 @@ uvicorn tmt_mlops.api.main:app --reload
 
 Open `http://127.0.0.1:8000/`. API reference is at `/docs`. The route API is `/api/v1/processes`; projects are managed at `/api/v1/projects`.
 
-For a database, configure `DATABASE_URL`. Set a unique `AUTH_SECRET` (at least 32 characters in production). Additive Alembic revisions `0002_factory_projects` through `0017_account_recovery_mfa_invitations` add project storage, immutable calculation/scenario/draft/energy/lifecycle snapshots, organization accounts, equipment catalogue, ownership constraints, encrypted source documents, extraction review, account security, recovery/MFA/invitations and persistent sign-in throttling while leaving former audit tables intact. Legacy ownership transfers require the reviewed explicit map described in [deployment notes](docs/DEPLOYMENT.md).
+For a database, configure `DATABASE_URL`. Set a unique `AUTH_SECRET` (at least 32 characters in production). Additive Alembic revisions `0002_factory_projects` through `0017_recovery_mfa_invites` add project storage, immutable calculation/scenario/draft/energy/lifecycle snapshots, organization accounts, equipment catalogue, ownership constraints, encrypted source documents, extraction review, account security, recovery/MFA/invitations and persistent sign-in throttling while leaving former audit tables intact. Legacy ownership transfers require the reviewed explicit map described in [deployment notes](docs/DEPLOYMENT.md).
 
 ## Engineering boundary
 
