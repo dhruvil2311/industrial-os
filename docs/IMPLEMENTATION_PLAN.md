@@ -1,4 +1,4 @@
-# Business A implementation plan
+# Industrial OS implementation plan
 
 ## Objective and delivery rule
 

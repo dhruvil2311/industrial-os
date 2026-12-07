@@ -27,7 +27,7 @@ Re-run with:
 .\.venv312\Scripts\python.exe -m scripts.run_synthetic_validation_suite
 ```
 
-Machine-readable results: [synthetic_validation_suite.json](./synthetic_validation_suite.json). Existing datasets and evaluation/model artifacts were not overwritten.
+The command regenerates the machine-readable summary locally; generated JSON reports are excluded from Git. Existing datasets and evaluation/model artifacts were not overwritten.
 
 ## Demand model comparison
 

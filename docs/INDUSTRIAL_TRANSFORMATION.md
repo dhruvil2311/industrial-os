@@ -64,7 +64,7 @@ Legacy synthetic data, forecasting source files, model files, training/retrainin
 
 ## Feature status matrix (implementation review)
 
-The next delivery sequence and release gates are documented in [IMPLEMENTATION_PLAN_BUSINESS_A.md](IMPLEMENTATION_PLAN_BUSINESS_A.md).
+The next delivery sequence and release gates are documented in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 | Capability | Status | Evidence / boundary |
 |---|---|---|
@@ -80,4 +80,4 @@ The next delivery sequence and release gates are documented in [IMPLEMENTATION_P
 | Industrial OS architecture and costing | Partially implemented | Versioned AS-IS discovery, process-derived capability requirements, conservative per-process action candidates, encrypted revision-bound ZIP packages with a populated master workbook, architecture/specification/report files, cost and implementation gates, and a fixed synthetic public demo; sourced vendor selection, custom applications, complete cost scope and live connections are not implemented |
 | ML and industrial integrations | Readiness only | Package reports task-specific measured-data and validation gates; legacy demand forecasting remains disconnected, no industrial model is trained/validated, and no ERP/OT connector or machine control is implemented |
 
-The browser journey is repeatable with `python scripts/browser_smoke.py --base-url http://127.0.0.1:8000` after installing the optional `browser` dependency and Playwright Chromium. Full run evidence and the outstanding acceptance criteria are maintained in [IMPLEMENTATION_PLAN_BUSINESS_A.md](IMPLEMENTATION_PLAN_BUSINESS_A.md).
+The browser journey is repeatable with `python scripts/browser_smoke.py --base-url http://127.0.0.1:8000` after installing the optional `browser` dependency and Playwright Chromium. Full run evidence and the outstanding acceptance criteria are maintained in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
