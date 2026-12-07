@@ -14,7 +14,17 @@ jobs:
       - run: docker build -t industrial-os-designer:ci .
       - run: docker build -t industrial-os-legacy-mlflow:ci -f docker/mlflow/Dockerfile .
       - run: docker build -t industrial-os-legacy-airflow:ci -f docker/airflow/Dockerfile .
-      - run: docker run --rm -d --name industrial-os-api -p 8000:8000 -e DATABASE_URL=sqlite:////tmp/industrial_os.db industrial-os-designer:ci
-      - run: sleep 5
-      - run: curl --fail http://localhost:8000/health/live
-      - run: docker rm -f industrial-os-api
+      - run: docker run -d --name industrial-os-api -p 8000:8000 -e DATABASE_URL=sqlite:////tmp/industrial_os.db industrial-os-designer:ci
+      - name: Wait for API health
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8000/health/live; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs industrial-os-api
+          exit 1
+      - name: Remove API container
+        if: always()
+        run: docker rm -f industrial-os-api || true
